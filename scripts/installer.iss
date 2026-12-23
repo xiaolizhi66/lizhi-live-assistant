@@ -49,8 +49,20 @@ Name: "desktopicon"; Description: "创建桌面快捷方式"
 [Files]
 Source: "..\dist\Shengban\Shengban.exe"; DestDir: "{app}\Shengban"; DestName: "{#ProductName}.exe"; Flags: ignoreversion
 Source: "..\dist\Shengban\*"; Excludes: "\Shengban.exe"; DestDir: "{app}\Shengban"; Flags: ignoreversion recursesubdirs
-Source: "{src}\{#VoicePackage}"; DestDir: "{app}"; Components: voice; ExternalSize: 7396767728; \
+Source: "{src}\{#VoicePackage}"; DestDir: "{app}"; Components: voice; Check: HasSingleZip; ExternalSize: 7396767728; \
   Hash: "894B48F117A5DD1B3E3AEBD4E5D40265D1667E1329E6B96AAFD1B5330AB82687"; \
+  Flags: external extractarchive recursesubdirs ignoreversion
+Source: "{src}\LizhiVoice-1of4.zip"; DestDir: "{app}"; Components: voice; Check: UseParts; ExternalSize: 1829344272; \
+  Hash: "38f1ba147bbf39aac3dbe8600a90775d974f823b2b55540e2d1088a449f7c526"; \
+  Flags: external extractarchive recursesubdirs ignoreversion
+Source: "{src}\LizhiVoice-2of4.zip"; DestDir: "{app}"; Components: voice; Check: UseParts; ExternalSize: 1831797590; \
+  Hash: "f687f12ba3dbd0e640d49bf68c552f0d16d842929ef0438b0b89d09922bf30ce"; \
+  Flags: external extractarchive recursesubdirs ignoreversion
+Source: "{src}\LizhiVoice-3of4.zip"; DestDir: "{app}"; Components: voice; Check: UseParts; ExternalSize: 1877695541; \
+  Hash: "0b19c801cb44998d246e2833a0a2dd0545539c3a3646eae4656e5a9727852c65"; \
+  Flags: external extractarchive recursesubdirs ignoreversion
+Source: "{src}\LizhiVoice-4of4.zip"; DestDir: "{app}"; Components: voice; Check: UseParts; ExternalSize: 1857930325; \
+  Hash: "45b9bb346690a17906afce462bbbdab535653d0004ac9aab053533f592cf8681"; \
   Flags: external extractarchive recursesubdirs ignoreversion
 
 [Icons]
@@ -62,7 +74,47 @@ Name: "{autodesktop}\{#ProductName}"; Filename: "{#MainExe}"; WorkingDir: "{app}
 Filename: "{#MainExe}"; WorkingDir: "{app}\Shengban"; Description: "启动荔枝直播助手"; Flags: postinstall nowait skipifsilent
 
 [Code]
+var
+  SingleZip, AllParts: Boolean;
+
+function InitializeSetup: Boolean;
+var
+  I, Found: Integer;
+  Part, Missing: String;
+begin
+  Result := True;
+  SingleZip := FileExists(ExpandConstant('{src}\{#VoicePackage}'));
+  if SingleZip then Exit;
+
+  Found := 0;
+  Missing := '';
+  for I := 1 to 4 do begin
+    Part := 'LizhiVoice-' + IntToStr(I) + 'of4.zip';
+    if FileExists(ExpandConstant('{src}\') + Part) then
+      Found := Found + 1
+    else
+      Missing := Missing + #13#10 + Part;
+  end;
+  AllParts := Found = 4;
+  if (Found > 0) and not AllParts then
+    Result := SuppressibleMsgBox(
+      'AI 语音包还缺少以下文件：' + Missing + #13#10#13#10 +
+      '是否只安装主程序和 30 款自然音色？' + #13#10 +
+      '选择「否」将退出安装。请把缺少的文件放到安装程序旁边，再重新打开。',
+      mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES;
+end;
+
+function HasSingleZip: Boolean;
+begin
+  Result := SingleZip;
+end;
+
+function UseParts: Boolean;
+begin
+  Result := AllParts;
+end;
+
 function HasVoicePackage: Boolean;
 begin
-  Result := FileExists(ExpandConstant('{src}\{#VoicePackage}'));
+  Result := SingleZip or AllParts;
 end;
