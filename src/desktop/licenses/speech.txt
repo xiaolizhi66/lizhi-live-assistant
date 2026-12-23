@@ -1,0 +1,20 @@
+Kokoro-82M-v1.1-zh by hexgrad
+https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
+Kokoro multi-lang v1.1 model and supporting files from the sherpa-onnx tts-models release
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
+Shengban modifies voices.bin by remapping speakers and blending prosody vectors.
+
+sherpa-onnx v1.13.8 by the next-gen Kaldi team
+https://github.com/k2-fsa/sherpa-onnx/tree/v1.13.8
+Apache License 2.0. See ../voices/LICENSE for the license text.
+
+ONNX Runtime by Microsoft
+https://github.com/microsoft/onnxruntime
+See onnxruntime.txt.
+
+eSpeak NG data
+https://github.com/espeak-ng/espeak-ng
+https://github.com/espeak-ng/espeak-ng/blob/master/COPYING
+
+CppJieba dictionaries
+https://github.com/yanyiwu/cppjieba

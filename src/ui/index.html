@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+  <title>荔枝直播助手</title>
+  <link rel="stylesheet" href="icons/regular.css">
+  <link rel="stylesheet" href="icons/duotone.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand"><span class="logo"><i class="ph ph-waveform"></i></span>荔枝直播助手</div>
+      <nav aria-label="主导航">
+        <button data-page="console" aria-current="page"><i class="ph ph-squares-four"></i>控制台</button>
+        <button data-page="scripts"><i class="ph ph-notepad"></i>话术管理</button>
+        <button data-page="history"><i class="ph ph-clock-counter-clockwise"></i>播报记录</button>
+      </nav>
+      <div class="tools">
+        <button id="pin" aria-pressed="false"><i class="ph ph-push-pin"></i><span>置顶</span></button>
+        <button id="guide"><i class="ph ph-question"></i>使用指南</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="console">
+      <div class="room panel">
+        <canvas id="wave" aria-hidden="true"></canvas>
+        <div class="roomContent">
+          <div class="roomTitle">
+            <span class="douyin"><i class="ph ph-tiktok-logo"></i></span>
+            <h1>抖音直播间</h1>
+            <span id="connection" role="status">未连接</span>
+          </div>
+          <form id="roomForm">
+            <label class="roomInput">
+              <i class="ph ph-link-simple"></i>
+              <input id="room" aria-label="抖音直播间链接或房间号" placeholder="粘贴抖音直播间链接或输入房间号" autocomplete="off" maxlength="300">
+            </label>
+            <button class="primary" id="connect"><i class="ph ph-plugs-connected"></i><span>连接直播间</span></button>
+            <button id="showRoom" class="secondary" type="button" hidden>查看直播间</button>
+          </form>
+          <div id="roomHint" role="status" hidden></div>
+        </div>
+      </div>
+      <div class="board">
+        <section class="panel rules">
+          <div class="heading">
+            <h2><i class="ph ph-broadcast"></i>自动播报</h2>
+            <label class="master">总开关<input type="checkbox" role="switch" id="master"></label>
+          </div>
+          <div id="rows"></div>
+        </section>
+        <aside>
+          <section class="panel sound">
+            <div class="heading">
+              <h2><i class="ph ph-sliders-horizontal"></i>声音设置<small id="voiceState" role="status" hidden></small></h2>
+              <label class="master" id="memoryMode" hidden title="空闲 60 秒后把模型移到内存，收到新互动时自动唤醒。切换模式会重新加载语音模型。">
+                低显存<input type="checkbox" role="switch" id="lowVram" aria-label="低显存模式">
+              </label>
+              <button id="listen" class="action"><i class="ph ph-play-circle"></i>试听音色</button>
+            </div>
+            <label class="voice setting"><span>音色</span>
+              <span class="select"><i class="ph ph-microphone"></i>
+                <select id="voice" aria-label="播报音色"><option>正在加载中文音色</option></select>
+                <i class="ph ph-caret-down"></i>
+              </span>
+            </label>
+            <div class="setting"><span>情感</span>
+              <div class="segmented" id="moods" role="group" aria-label="播报情感">
+                <button data-mood="auto" title="欢迎用欢快，感谢和聊天用温柔，弹幕保留原声">自动</button>
+                <button data-mood="bright">欢快</button>
+                <button data-mood="warm">温柔</button>
+                <button data-mood="original">原声</button>
+              </div>
+            </div>
+            <label class="setting"><span>音量</span><input id="volume" type="range" min="0" max="100" step="1"><output for="volume"></output></label>
+            <label class="setting"><span>语速</span><input id="speed" type="range" min="0.6" max="1.6" step="0.1"><output for="speed"></output></label>
+          </section>
+          <section class="panel quick">
+            <div class="heading">
+              <h2><i class="ph ph-lightning"></i>快捷互动</h2>
+              <button id="editQuick" class="action"><i class="ph ph-pencil-simple"></i>编辑话术</button>
+            </div>
+            <div id="pads"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <section id="live" class="panel" aria-label="抖音直播间" hidden>
+      <div class="heading">
+        <button id="backToConsole" class="action"><i class="ph ph-arrow-left"></i>返回控制台</button>
+        <span><i class="ph ph-speaker-slash"></i>网页已静音<span>，返回后继续接收互动</span></span>
+      </div>
+      <div id="roomViewport"></div>
+    </section>
+    <section id="scripts" class="panel page" hidden>
+      <div class="heading">
+        <h2><i class="ph ph-notepad"></i>话术管理</h2>
+        <div id="groups" class="segmented">
+          <button data-group="auto" aria-pressed="true">自动播报</button>
+          <button data-group="quick" aria-pressed="false">快捷互动</button>
+        </div>
+      </div>
+      <p class="hint">每次随机播一句，整组播完再重新打乱。点喇叭随机试听，点铅笔增删话术。</p>
+      <div id="scriptList"></div>
+    </section>
+    <section id="history" class="panel page" hidden>
+      <div class="heading">
+        <h2><i class="ph ph-clock-counter-clockwise"></i>播报记录</h2>
+        <button id="clear" class="secondary"><i class="ph ph-trash"></i>清空记录</button>
+      </div>
+      <p class="hint">保留本次运行的最近 100 条记录，退出助手后清空。收起到托盘时仍会记录。</p>
+      <div id="logs"></div>
+    </section>
+    <div class="panel player" id="player">
+      <span class="equalizer" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span>
+      <div class="status" role="status"><strong id="now">等待播报</strong><span id="line">连接直播间或点击试听</span></div>
+      <div class="queue"><i class="ph ph-queue"></i>待播 <span id="count">0</span></div>
+      <button class="secondary" id="stop" disabled><i class="ph ph-stop-circle"></i>停止播报</button>
+    </div>
+  </main>
+  <dialog id="editor">
+    <form id="editForm">
+      <div class="heading"><h2 id="editTitle"></h2><button class="close" type="button" aria-label="关闭"><i class="ph ph-x"></i></button></div>
+      <label id="keywordField">触发词（用逗号分隔，命中任意一个就回复）<input id="keywords" maxlength="120"></label>
+      <label><span class="phraseTitle">播报话术<small id="phraseCount"></small></span>
+        <textarea id="template" required rows="8" aria-label="播报话术" placeholder="每行写一句话术"></textarea>
+      </label>
+      <p class="phraseHint">每行一句，单句最多 100 字。空行和重复句会自动去掉。</p>
+      <div id="tokens"></div>
+      <label id="cooldownField">同一昵称的播报间隔（秒）<input id="cooldown" type="number" min="0" max="600" required></label>
+      <p class="hint" id="example"></p>
+      <div class="dialogActions">
+        <button type="button" id="reset" class="subtle">恢复默认</button>
+        <button type="button" id="preview" class="secondary"><i class="ph ph-play-circle"></i>试听本句</button>
+        <button class="primary">保存话术</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="help">
+    <div class="heading"><h2>使用指南</h2><button class="close" aria-label="关闭"><i class="ph ph-x"></i></button></div>
+    <p>点窗口右上角的 × 收起到系统托盘，连接和播报继续。双击托盘图标或重新打开快捷方式可恢复窗口。要彻底退出，右键托盘图标，选择「退出荔枝直播助手」。</p>
+    <h3>1　先试听，检查直播伴侣音量</h3>
+    <p>点「试听音色」听当前声线。本地 AI 情感女声在「自动」下始终沿用试听样音，随机话术只更换文案。普通自然音色在「自动」下按场景调整语气。系统备用音色只支持原声。</p>
+    <p>本地 AI 女声默认开启「低显存」。空闲 60 秒后模型移到电脑内存，收到新互动时自动唤醒。关闭后模型常驻显卡。切换模式会重新加载模型。</p>
+    <p>在直播伴侣的音频设置里，让扬声器采集与 Windows 默认输出相同的设备，观察电平是否跳动。声卡已混入电脑声时，请避免重复采集。开播后试听也会传给观众。</p>
+    <h3>2　连接自己的抖音直播间</h3>
+    <p>开播后填入 live.douyin.com/数字 链接或房间号，手机分享短链需先用浏览器打开。连接后点「查看直播间」可在助手内按需登录。保持聊天区打开，网页已静音。返回控制台或切换页面时会继续接收互动，点「断开连接」或退出助手才会停止监听。</p>
+    <h3>3　检查互动是否到达</h3>
+    <p>请朋友进房或发「你好」。助手读取新显示的聊天和通知，也会识别当前网页收到的新增关注消息。网页没有收到或显示关注时，助手无法确定是谁关注了。礼物图标没有文字时会读作「礼物」。长时间没有消息时，可点「查看直播间」检查登录、开播和聊天区状态。</p>
+    <p>本地 AI 女声设为 1.0× 时，进场、谢礼和关注可以边合成边播放。其他语速会先合成整句以保持音调。正在播报、模型加载及礼物连击计数时需要等待。</p>
+    <h3>4　控制播报</h3>
+    <p>点铅笔编辑，每行一句。每组随机轮播，只留一行可固定播报。点喇叭随机试听，编辑时点「试听本句」可听光标所在行。关键词优先于弹幕朗读。自动播报总开关不影响手动互动。点「停止播报」可打断当前语音并清空队列。开放弹幕朗读前请注意，观众输入的内容可能不适合公开播放。</p>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
